@@ -290,7 +290,8 @@ function summary(items) {
 }
 
 function main(argv) {
-  const args = [...argv];
+  // #1558: Accept --file=path like --file path, keeping any further "=" in the path.
+  const args = argv.flatMap((arg) => arg.startsWith("--file=") ? ["--file", arg.slice("--file=".length)] : [arg]);
   if (args.includes("--help") || args.includes("-h")) {
     console.log(usage);
     return 0;

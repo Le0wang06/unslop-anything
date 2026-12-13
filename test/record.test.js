@@ -219,6 +219,9 @@ test("record --check without a record, an unknown option, and a missing target a
     const noFile = run(root, ["--file"]);
     assert.strictEqual(noFile.status, 1);
     assert.match(noFile.stderr, /^Missing value for --file\. Pass the path of the wiring record\./);
+    const emptyFile = run(root, ["--file="]);
+    assert.strictEqual(emptyFile.status, 1);
+    assert.strictEqual(emptyFile.stderr, noFile.stderr);
     const flagAsFile = run(root, ["--check", "--file", "--json"]);
     assert.strictEqual(flagAsFile.status, 1);
     assert.match(flagAsFile.stderr, /^Missing value for --file\. Pass the path of the wiring record\./);
@@ -270,5 +273,9 @@ test("record runs from the CLI and honours --file", () => {
     assert.strictEqual(out.status, 0, out.stderr);
     assert.ok(fs.existsSync(path.join(root, "w.json")));
     assert.strictEqual(run(root, ["record", "--check", "--file", "w.json"], cliPath).status, 0);
+    const inline = run(root, ["record", "--file=wiring=v1.json", "."], cliPath);
+    assert.strictEqual(inline.status, 0, inline.stderr);
+    assert.ok(fs.existsSync(path.join(root, "wiring=v1.json")));
+    assert.strictEqual(run(root, ["record", "--check", "--file=wiring=v1.json"], cliPath).status, 0);
   });
 });
